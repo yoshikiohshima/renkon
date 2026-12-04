@@ -770,9 +770,9 @@ export class ProgramState implements ProgramStateType {
         return findDecls(code);
     }
 
-    getFunctionBody(func:Function|string):(ComponentType|null) {
+    getFunctionBody(func:Function|string, keepReturn:boolean = false):(ComponentType|null) {
         const str = typeof func === "function" ? func.toString() : func;
-        return getFunctionBody(str);
+        return getFunctionBody(str, keepReturn);
     }
 
     findDecl(name:string):string|undefined{
@@ -1052,7 +1052,7 @@ export class ProgramState implements ProgramStateType {
         let scripts = this.scripts;
         const outputs:string[] = [];
         funcs.forEach((func) => {
-            const {output} = getFunctionBody(func.toString());
+            const {output} = getFunctionBody(func.toString(), false);
             outputs.push(output);
         });
         this.updateProgram([...scripts, ...outputs]);
@@ -1106,7 +1106,7 @@ export class ProgramState implements ProgramStateType {
             const maybeOldFunc = subProgramState?.funcString;
 
             if (newProgramState || funcString !== maybeOldFunc) {
-                let {params, types, returnValues: rs, output} = getFunctionBody(funcString);
+                let {params, types, returnValues: rs, output} = getFunctionBody(funcString, false);
                 returnValues = rs;
                 // console.log(params, returnArray, output, this);
                 const receivers = params.map((r) => `const ${r} = ${types?.get(r) === "Behavior" ? "Behaviors" : "Events"}.receiver();`).join("\n");

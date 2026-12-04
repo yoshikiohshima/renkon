@@ -35,7 +35,7 @@ export function transpileJavaScript(node: JavaScriptNode): string {
   return String(output);
 }
 
-export function getFunctionBody(input: string):ComponentType {
+export function getFunctionBody(input: string, keepReturn:boolean):ComponentType {
   const compiled = parseJavaScript(input, 0, true);
   const node = compiled[0].body.body[0] as FunctionDeclaration;
   const params = getParams(node);
@@ -55,7 +55,7 @@ export function getFunctionBody(input: string):ComponentType {
 
   output.delete(0, body[0].start);
 
-  if (returnValues) {
+  if (returnValues && !keepReturn) {
     output.delete(last.start, input.length);
   } else {
     output.delete(last.end, input.length);
